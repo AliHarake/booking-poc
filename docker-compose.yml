@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16
+    container_name: booking-postgres
+    environment:
+      POSTGRES_USER: booking
+      POSTGRES_PASSWORD: booking
+      POSTGRES_DB: booking
+    ports:
+      - "5432:5432"
+    # A second database for the test suite, so tests never touch dev data.
+    volumes:
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+      - booking-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U booking -d booking"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  booking-pgdata:

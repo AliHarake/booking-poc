@@ -1,0 +1,64 @@
+{:paths ["src" "resources"]
+
+ :deps
+ {org.clojure/clojure                 {:mvn/version "1.12.0"}
+
+  ;; HTTP server: Ring on Undertow. Pinned to the adapter release on the
+  ;; Undertow 2.3.x (Java 11) line so the service runs on any JDK 11+.
+  ;; Bump to 1.5.x (Undertow 2.4, Java 17) when running on a JDK 17+.
+  luminus/ring-undertow-adapter       {:mvn/version "1.4.4"}
+  ring/ring-core                      {:mvn/version "1.15.3"}
+
+  ;; Routing, coercion, content negotiation.
+  metosin/reitit-ring                 {:mvn/version "0.10.1"}
+  metosin/reitit-malli                {:mvn/version "0.10.1"}
+  metosin/reitit-middleware           {:mvn/version "0.10.1"} ; muuntaja, exception, parameters middleware
+  metosin/reitit-swagger              {:mvn/version "0.10.1"} ; OpenAPI/Swagger spec from the route data
+  metosin/reitit-swagger-ui           {:mvn/version "0.10.1"} ; bundled Swagger UI assets
+  metosin/ring-http-response          {:mvn/version "0.9.5"}  ; response helpers (ok, created, conflict, ...)
+  metosin/muuntaja                    {:mvn/version "0.6.11"}
+
+  ;; Schemas and validation.
+  metosin/malli                       {:mvn/version "0.20.1"}
+
+  ;; DB access, query building, pooling, driver.
+  com.github.seancorfield/next.jdbc   {:mvn/version "1.3.1118"}
+  com.github.seancorfield/honeysql    {:mvn/version "2.7.1392"}
+  com.zaxxer/HikariCP                  {:mvn/version "6.3.0"}
+  org.postgresql/postgresql           {:mvn/version "42.7.7"}
+
+  ;; Migrations and system lifecycle.
+  migratus/migratus                   {:mvn/version "1.6.6"}
+  integrant/integrant                 {:mvn/version "1.0.1"}
+
+  ;; Logging backend (keeps HikariCP/Migratus output clean).
+  ch.qos.logback/logback-classic      {:mvn/version "1.5.18"}}
+
+ :aliases
+ {;; Start the service: clojure -M:run
+  :run
+  {:main-opts ["-m" "booking-poc.main"]}
+
+  ;; REPL-driven development: clojure -M:dev, then (start) / (restart) / (stop).
+  :dev
+  {:extra-paths ["dev" "test"]}
+
+  ;; Headless nREPL server, the deps.edn equivalent of `lein repl :headless`.
+  ;; Run:  clojure -M:dev:nrepl
+  ;; It writes a .nrepl-port file for editors and remote REPL configs to read,
+  ;; and because :dev puts dev/ on the classpath, user.clj loads so (start),
+  ;; (restart), and (stop) are available once connected.
+  :nrepl
+  {:extra-deps {nrepl/nrepl       {:mvn/version "1.7.0"}
+                cider/cider-nrepl {:mvn/version "0.61.0"}}
+   :main-opts  ["-m" "nrepl.cmdline"
+                "--middleware" "[cider.nrepl/cider-middleware]"]}
+
+  ;; Run the full test suite: clojure -X:test
+  :test
+  {:extra-paths ["test"]
+   :extra-deps  {io.github.cognitect-labs/test-runner
+                 {:git/tag "v0.5.1" :git/sha "dfb30dd6"}
+                 ;; used directly by the test HTTP helpers (not just via muuntaja)
+                 metosin/jsonista {:mvn/version "0.3.14"}}
+   :exec-fn     cognitect.test-runner.api/test}}}

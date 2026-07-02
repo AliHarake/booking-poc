@@ -1,0 +1,24 @@
+# Clojure / tools.deps build output
+/target
+/classes
+.cpcache/
+pom.xml
+
+# REPL / editor tooling
+.nrepl-port
+.lsp/
+.clj-kondo/
+.calva/
+.idea/
+*.iml
+
+# Local environment / secrets
+.env
+.env.*
+
+# Logs
+*.log
+/logs
+
+# OS noise
+.DS_Store
